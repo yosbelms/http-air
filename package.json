@@ -1,0 +1,38 @@
+{
+  "name": "http-air",
+  "version": "1.0.0",
+  "description" : "HTTP library for batched RPC calls and real-time server-push over a single endpoint.",
+  "main": "index.js",
+  "repository": "https://github.com/yosbelms/http-air",
+  "keywords": [
+    "webpack",
+    "turbopack",
+    "api",
+    "node",
+    "http",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "build": "npx tsc -p tsconfig.build.json -d",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "find . -type f \\( -name \"*.js\" -o -name \"*.js.map\" -o -name \"*.d.ts\" -o -name \"*.d.ts.map\" \\) | grep -v \"./node_modules\" | xargs rm",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "nanoid": "^5.1.7",
+    "p-defer": "^4.0.1",
+    "p-retry": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "hono": "^4.12.10",
+    "vitest": "^4.1.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
