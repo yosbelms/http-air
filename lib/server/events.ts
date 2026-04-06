@@ -1,10 +1,10 @@
-import { nanoid } from 'nanoid'
+import { randomBytes } from 'crypto'
 import { createParser } from '../shared/json-stream'
 import { DELIMITER, HEARTBEAT_INTERVAL_MS, HEARTBEAT_TYPE, SERVER_ID_KEY, SESSION_ID_KEY, SESSION_ID_PREFIX } from '../shared/stream-constants'
 import { Router, ServerReq, ServerRes } from './router'
 
 export class EventsServer {
-  public readonly serverId = nanoid()
+  public readonly serverId = randomBytes(16).toString('base64url')
 
   private responsesMap = new Map<string, ServerRes>()
   private messageQueueMap = new Map<string, any[]>()
@@ -92,7 +92,7 @@ export class EventsServer {
     let sessionId = req.getHeader(SESSION_ID_KEY).trim()
 
     if (!sessionId.startsWith(SESSION_ID_PREFIX)) {
-      sessionId = SESSION_ID_PREFIX + nanoid(80)
+      sessionId = SESSION_ID_PREFIX + randomBytes(60).toString('base64url')
     }
 
     const oldRes = this.responsesMap.get(sessionId)

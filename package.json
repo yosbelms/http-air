@@ -1,6 +1,6 @@
 {
   "name": "http-air",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "HTTP library for batched RPC calls and real-time server-push over a single endpoint.",
   "main": "index.js",
   "repository": "https://github.com/yosbelms/http-air",
@@ -23,7 +23,6 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "nanoid": "^5.1.7",
     "p-defer": "^3.0.0",
     "p-retry": "^4.6.2"
   },
