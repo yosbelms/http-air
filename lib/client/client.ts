@@ -15,7 +15,7 @@ export interface ClientConfig {
 export function resolveConfig(config: ClientConfig) {
   return {
     url: config.url ?? (globalThis as any)?.location?.href ?? 'http://localhost/',
-    fetchFn: config.fetch ?? globalThis.fetch,
+    fetchFn: (config.fetch ?? globalThis.fetch).bind(globalThis),
   }
 }
 
