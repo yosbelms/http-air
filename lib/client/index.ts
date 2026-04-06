@@ -1,5 +1,5 @@
 export { Client } from './client'
 export { RpcClient } from './rpc'
-export type { RpcClientConfig, SwrResult } from './rpc'
+export type { RpcClientConfig } from './rpc'
 export { EventsClient } from './events'
 export type { ClientConfig } from './client'

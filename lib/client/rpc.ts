@@ -17,8 +17,6 @@ export interface RpcClientConfig extends ClientConfig {
 const noop = () => {}
 
 type RequestItem = { method: string; params: any[]; deferred: DeferredPromise<any> }
-type SwrCacheEntry = { value: any; fetchedAt: number }
-export type SwrResult = [stale: Promise<any>, fresh: Promise<any>, cancel: () => void]
 
 export class RpcClient {
   private url: string
@@ -27,8 +25,6 @@ export class RpcClient {
   private deduplicate: boolean
   private batch: boolean
   private batcher: Batch<RequestItem>
-  private swrCache = new Map<string, SwrCacheEntry>()
-
   constructor(config: RpcClientConfig = {}) {
     const { url, fetchFn } = resolveConfig(config)
     this.url = url
@@ -44,31 +40,6 @@ export class RpcClient {
     this.batcher.add({ method, params, deferred: dp })
     if (!this.batch) this.batcher.flush()
     return dp.promise
-  }
-
-  callSwr(method: string, params: any[], ttl: number): SwrResult {
-    const key = method + JSON.stringify(params)
-    const cached = this.swrCache.get(key)
-    let cancelled = false
-    const cancel = () => { cancelled = true }
-
-    const revalidate = (): Promise<any> =>
-      this.call(method, params).then(value => {
-        if (!cancelled) this.swrCache.set(key, { value, fetchedAt: Date.now() })
-        return value
-      })
-
-    if (!cached) {
-      const fresh = revalidate()
-      return [fresh, fresh, cancel]
-    }
-
-    const stale = Promise.resolve(cached.value)
-    if (Date.now() - cached.fetchedAt < ttl) {
-      return [stale, stale, cancel]
-    }
-
-    return [stale, revalidate(), cancel]
   }
 
   private send(items: RequestItem[]) {

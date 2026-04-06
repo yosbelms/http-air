@@ -4,7 +4,6 @@ HTTP library for batched RPC calls and real-time server-push over a single endpo
 
 - **RPC** — calls made in the same tick are grouped into one HTTP request. The server executes them concurrently and streams each result back as it resolves, matched to the original call by index. The client resolves each promise individually as its result arrives.
 - **Events** — server pushes named events to subscribed clients over a persistent HTTP connection, with heartbeat and auto-reconnect.
-- **SWR cache** — RPC calls support stale-while-revalidate: return a cached value immediately and revalidate in the background, with a cancel handle.
 
 ## Why http-air
 
@@ -208,38 +207,6 @@ const [r1, r2, r3] = await Promise.all([
   client.call('double', [10]), // deduplicated — resolved from the same result as r1
 ])
 ```
-
-### SWR (stale-while-revalidate)
-
-`callSwr` returns a tuple `[stale, fresh, cancel]` — immediately a cached (stale) value and a background revalidation promise. If no cache exists both point to the same request. If the cached value is within `ttl` (ms) no request is made.
-
-```ts
-const [stale, fresh, cancel] = client.callSwr('getUser', [42], 5000)
-
-// render immediately with cached data
-const user = await stale
-
-// update once revalidated
-const updated = await fresh
-
-// cancel the background revalidation (e.g. component unmounted)
-cancel()
-```
-
-Works well inside a React `useEffect`:
-
-```ts
-useEffect(() => {
-  const [stale, fresh, cancel] = rpcClient.callSwr('getUser', [id], 5_000)
-  stale.then(setUser)
-  fresh.then(setUser)
-  return cancel
-}, [id])
-```
-
-`Client` exposes the same method as `callRpcSwr`.
-
----
 
 ### Events
 

@@ -1,5 +1,5 @@
 import { DELIMITER } from '../shared/stream-constants'
-import { RpcClient, RpcClientConfig, SwrResult } from './rpc'
+import { RpcClient, RpcClientConfig } from './rpc'
 import { EventsClient } from './events'
 
 export interface ClientConfig {
@@ -35,10 +35,6 @@ export class Client {
 
   callRpc(method: string, params: any[]): Promise<any> {
     return this.rpc.call(method, params)
-  }
-
-  callRpcSwr(method: string, params: any[], ttl: number): SwrResult {
-    return this.rpc.callSwr(method, params, ttl)
   }
 
   subscribeEvent(eventName: string | string[], handler: (data: any) => void) {
