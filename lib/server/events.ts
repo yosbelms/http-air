@@ -1,12 +1,12 @@
 import { randomBytes } from 'crypto'
 import { createParser } from '../shared/json-stream'
-import { DELIMITER, HEARTBEAT_INTERVAL_MS, HEARTBEAT_TYPE, SERVER_ID_KEY, SESSION_ID_KEY, SESSION_ID_PREFIX } from '../shared/stream-constants'
+import { DELIMITER, HEARTBEAT_INTERVAL_MS, HEARTBEAT_TYPE, SERVER_ID_KEY, SESSION_ID_KEY, ID_PREFIX } from '../shared/stream-constants'
 import { Router, ServerReq, ServerRes } from './router'
 
 export type EventsConnectHandler = (req: ServerReq, res: ServerRes) => Promise<void> | void
 
 export class EventsServer {
-  public readonly serverId = randomBytes(16).toString('base64url')
+  public readonly serverId = ID_PREFIX + randomBytes(16).toString('base64url')
 
   private connectHandler: EventsConnectHandler | undefined
   private responsesMap = new Map<string, ServerRes>()
@@ -108,8 +108,8 @@ export class EventsServer {
 
     let sessionId = req.getHeader(SESSION_ID_KEY).trim()
 
-    if (!sessionId.startsWith(SESSION_ID_PREFIX)) {
-      sessionId = SESSION_ID_PREFIX + randomBytes(60).toString('base64url')
+    if (!sessionId.startsWith(ID_PREFIX)) {
+      sessionId = ID_PREFIX + randomBytes(60).toString('base64url')
     }
 
     const oldRes = this.responsesMap.get(sessionId)

@@ -1,6 +1,6 @@
 {
   "name": "http-air",
-  "version": "1.3.7",
+  "version": "1.3.8",
   "description": "HTTP library for batched RPC calls and real-time server-push over a single endpoint.",
   "main": "index.js",
   "repository": "https://github.com/yosbelms/http-air",
