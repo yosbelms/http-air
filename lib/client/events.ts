@@ -51,9 +51,8 @@ export class EventsClient {
     const { url, fetchFn } = resolveConfig(config)
     const init: RequestInit = config.init ?? {}
     return (params: Record<string, string> = {}, body?: any) => {
-      const p: Record<string, string> = { ...params, _dc: String(Math.random()) }
-      const search = Object.keys(p)
-        .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`)
+      const search = Object.keys(params)
+        .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
         .join('&')
       const ac = new AbortController()
       const promise = fetchFn(url + '?' + search, {
