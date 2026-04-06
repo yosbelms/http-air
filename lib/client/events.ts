@@ -104,13 +104,18 @@ export class EventsClient {
     this.status = Status.Connected
     this.subscribedSet.clear()
     this.listenersMap.forEach((_, name) => this.subscribeBatch.add(name))
-    await this.read()
+    await this.read(gen)
   }
 
-  private async read() {
+  private async read(gen: number) {
     const onDone = () => {
       this.status = Status.Disconnected
-      this.connect().catch(() => {})
+      // Only reconnect if this session was not deliberately cancelled and
+      // there are still active listeners — prevents ghost connections after
+      // an explicit disconnect() call.
+      if (this.connectionGen === gen && this.listenersMap.size > 0) {
+        this.connect().catch(() => {})
+      }
     }
 
     let heartbeatTimer: ReturnType<typeof setTimeout> | null = null

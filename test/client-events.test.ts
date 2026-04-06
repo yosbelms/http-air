@@ -180,6 +180,48 @@ describe('EventsClient — connectionGen (no duplicate connections)', () => {
     vi.useRealTimers()
   })
 
+  it('disconnect does not trigger a ghost reconnection via onDone', async () => {
+    // Bug: abortController.abort() caused readResponseBody to call onDone(),
+    // which unconditionally called connect() — opening a new connection even
+    // though disconnect() had cleared the listenersMap.
+    const d = deferred()
+    let connectCalls = 0
+
+    const fetchFn = vi.fn((url: string) => {
+      if (String(url).includes('events-connect')) {
+        connectCalls++
+        return d.promise
+      }
+      return Promise.resolve(new Response('', { status: 200 }))
+    })
+
+    vi.useFakeTimers()
+    const client = new EventsClient({
+      url: 'http://localhost/api',
+      fetch: fetchFn as unknown as typeof globalThis.fetch,
+    })
+
+    client.subscribe('tick', vi.fn())
+    await vi.runAllTicks()
+    expect(connectCalls).toBe(1)
+
+    // Resolve the connect fetch so the client reaches Status.Connected
+    const stream = new ReadableStream({ start() {} })
+    d.resolve(new Response(stream, {
+      status: 200,
+      headers: { [SESSION_ID_KEY]: 'sid', [SERVER_ID_KEY]: 'srv' },
+    }))
+    await vi.runAllTicks()
+
+    // Explicitly disconnect — should NOT trigger a new connection
+    client.disconnect()
+    await vi.runAllTicks()
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(connectCalls).toBe(1) // no ghost reconnect
+    vi.useRealTimers()
+  })
+
   it('subscribe after disconnect opens exactly one new connection', async () => {
     const attempts: Array<ReturnType<typeof deferred>> = []
     let connectCalls = 0
