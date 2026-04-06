@@ -1,7 +1,7 @@
 {
   "name": "http-air",
-  "version": "1.1.0",
-  "description" : "HTTP library for batched RPC calls and real-time server-push over a single endpoint.",
+  "version": "1.2.0",
+  "description": "HTTP library for batched RPC calls and real-time server-push over a single endpoint.",
   "main": "index.js",
   "repository": "https://github.com/yosbelms/http-air",
   "keywords": [
@@ -24,8 +24,8 @@
   "license": "MIT",
   "dependencies": {
     "nanoid": "^5.1.7",
-    "p-defer": "^4.0.1",
-    "p-retry": "^8.0.0"
+    "p-defer": "^3.0.0",
+    "p-retry": "^4.6.2"
   },
   "devDependencies": {
     "@types/node": "^25.0.10",

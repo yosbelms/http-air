@@ -85,7 +85,7 @@ export class EventsClient {
     const [pResponse, abortController] = this.fetcher({ action: 'events-connect' })
     this.abortController = abortController
     const response = await pResponse
-    if (response.status !== 200) throw new AbortError(response.statusText)
+    if (response.status !== 200) throw new AbortError(new Error(response.statusText))
 
     this.response = response
     this.sessionId = response.headers.get(SESSION_ID_KEY) ?? ''
