@@ -13,6 +13,7 @@ export const microHandler = (server: HttpHandler) => {
         getUrl: () => req.url ?? '',
         getMethod: () => req.method ?? '',
         getBody: () => body,
+        getRaw: () => req,
       },
       {
         write: (content) => res.write(content),
@@ -22,6 +23,7 @@ export const microHandler = (server: HttpHandler) => {
         onClose: (cb) => { res.setMaxListeners(0); res.on('close', cb as any) },
         end: () => res.end(),
         destroy: () => res.destroy(),
+        getRaw: () => res,
       }
     )
   }

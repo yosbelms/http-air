@@ -9,6 +9,7 @@ function createReq(action: string, sessionId = '', body = ''): ServerReq {
     getUrl: () => `/api?action=${action}`,
     getMethod: () => 'POST',
     getBody: () => body,
+    getRaw: () => null,
   }
 }
 
@@ -24,9 +25,10 @@ function createRes() {
     isClosed: () => closed,
     writeHead: (code, h) => { status = code; headers = { ...h as Record<string, string> } },
     flushHeaders: () => {},
-    onClose: (cb) => { closeCallback = cb },
+    onClose: (cb) => { closeCallback = cb as () => void },
     end: () => { closed = true },
     destroy: () => { closed = true },
+    getRaw: () => null,
   }
 
   return {

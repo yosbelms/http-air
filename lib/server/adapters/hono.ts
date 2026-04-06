@@ -18,6 +18,7 @@ export const honoHandler = (server: HttpHandler) => {
         getUrl: () => c.req.url,
         getMethod: () => c.req.method,
         getBody: () => body,
+        getRaw: () => c.req,
       },
       {
         write: (content) => { writer.write(encoder.encode(content)); return true },
@@ -30,6 +31,7 @@ export const honoHandler = (server: HttpHandler) => {
         onClose: () => {},
         end: () => writer.close(),
         destroy: () => writer.abort(),
+        getRaw: () => c,
       }
     )
 

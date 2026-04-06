@@ -11,6 +11,7 @@ function createReq(body: string): ServerReq {
     getUrl: () => '/api?action=rpc',
     getMethod: () => 'POST',
     getBody: () => body,
+    getRaw: () => null,
   }
 }
 
@@ -41,6 +42,7 @@ function createRes() {
       resolveEnd()
     },
     destroy: () => {},
+    getRaw: () => null,
   }
 
   return {

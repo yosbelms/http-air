@@ -12,6 +12,7 @@ export const expressHandler = (server: HttpHandler) => {
           getUrl: () => req.url,
           getMethod: () => req.method,
           getBody: () => req.body,
+          getRaw: () => req,
         },
         {
           write: (content) => res.write(content),
@@ -21,6 +22,7 @@ export const expressHandler = (server: HttpHandler) => {
           onClose: (cb) => { res.setMaxListeners(0); res.on('close', cb as any) },
           end: () => res.end(),
           destroy: () => res.destroy(),
+          getRaw: () => res,
         }
       )
       next()

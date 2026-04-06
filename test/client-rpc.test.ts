@@ -4,7 +4,7 @@ import { createParser } from '../lib/shared/json-stream'
 import { RequestMessage } from '../lib/shared/message'
 import { DELIMITER } from '../lib/shared/stream-constants'
 
-function parseRequests(body: BodyInit | null | undefined): RequestMessage[] {
+function parseRequests(body: string | null | undefined): RequestMessage[] {
   const requests: RequestMessage[] = []
   const parser = createParser<RequestMessage>({
     delimiter: DELIMITER,
@@ -37,7 +37,7 @@ function makeResponse(results: Array<{ index: number; result?: any; error?: any 
 describe('RpcClient', () => {
   it('deduplicates equal calls in the same batch and resolves all callers', async () => {
     const fetchFn = vi.fn(async (_url: string, init?: RequestInit) => {
-      const requests = parseRequests(init?.body ?? null)
+      const requests = parseRequests(init?.body as string ?? null)
       expect(requests).toHaveLength(1)
       expect(requests[0]).toMatchObject({ index: 0, method: 'double', params: [10] })
 
@@ -63,7 +63,7 @@ describe('RpcClient', () => {
 
   it('sends duplicate calls when deduplicate is disabled', async () => {
     const fetchFn = vi.fn(async (_url: string, init?: RequestInit) => {
-      const requests = parseRequests(init?.body ?? null)
+      const requests = parseRequests(init?.body as string ?? null)
       expect(requests).toHaveLength(2)
       expect(requests.map(r => r.index)).toEqual([0, 1])
 

@@ -7,6 +7,7 @@ function createReq(url: string): ServerReq {
     getUrl: () => url,
     getMethod: () => 'POST',
     getBody: () => '',
+    getRaw: () => null,
   }
 }
 
@@ -26,6 +27,7 @@ function createRes() {
       ended = true
     },
     destroy: () => {},
+    getRaw: () => null,
   }
 
   return {

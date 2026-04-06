@@ -3,6 +3,7 @@ export interface ServerReq {
   getUrl(): string
   getMethod(): string
   getBody(): string
+  getRaw(): unknown
 }
 
 export interface ServerRes {
@@ -13,6 +14,7 @@ export interface ServerRes {
   onClose(callback: Function): void
   end(): void
   destroy(): void
+  getRaw(): unknown
 }
 
 export interface HttpHandler {

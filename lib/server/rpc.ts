@@ -3,7 +3,7 @@ import { RequestMessage, ResponseMessage } from '../shared/message'
 import { DELIMITER } from '../shared/stream-constants'
 import { Router, ServerReq, ServerRes } from './router'
 
-export type RpcHandler = (request: RequestMessage) => Promise<any>
+export type RpcHandler = (request: RequestMessage, req: ServerReq, res: ServerRes) => Promise<any>
 
 export class RpcServer {
   private handler: RpcHandler | undefined
@@ -37,7 +37,7 @@ export class RpcServer {
       const parser = createParser<RequestMessage>({
         delimiter: DELIMITER,
         onData: ({ index, method, params }) => {
-          const p = handler({ index, method, params })
+          const p = handler({ index, method, params }, req, res)
             .then(result => stringifier.write({ index, result }))
             .catch((err: any = {}) => stringifier.write({ index, error: { name: err.name, message: err.message } }))
           resultPromises.push(p)
