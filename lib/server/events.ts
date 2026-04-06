@@ -3,9 +3,12 @@ import { createParser } from '../shared/json-stream'
 import { DELIMITER, HEARTBEAT_INTERVAL_MS, HEARTBEAT_TYPE, SERVER_ID_KEY, SESSION_ID_KEY, SESSION_ID_PREFIX } from '../shared/stream-constants'
 import { Router, ServerReq, ServerRes } from './router'
 
+export type EventsConnectHandler = (req: ServerReq, res: ServerRes) => Promise<void> | void
+
 export class EventsServer {
   public readonly serverId = randomBytes(16).toString('base64url')
 
+  private connectHandler: EventsConnectHandler | undefined
   private responsesMap = new Map<string, ServerRes>()
   private messageQueueMap = new Map<string, any[]>()
   private drainingSet = new Set<string>()
@@ -16,6 +19,10 @@ export class EventsServer {
     server.setHandler('events-connect', this.handleConnect.bind(this))
     server.setHandler('events-subscribe', this.handleSubscribe.bind(this))
     server.setHandler('events-unsubscribe', this.handleUnsubscribe.bind(this))
+  }
+
+  handleEventsConnect(handler: EventsConnectHandler) {
+    this.connectHandler = handler
   }
 
   notify(eventName: string, data: any) {
@@ -88,7 +95,17 @@ export class EventsServer {
     return names
   }
 
-  private handleConnect(req: ServerReq, res: ServerRes) {
+  private async handleConnect(req: ServerReq, res: ServerRes) {
+    if (this.connectHandler) {
+      try {
+        await this.connectHandler(req, res)
+      } catch {
+        res.writeHead(401, {})
+        res.end()
+        return
+      }
+    }
+
     let sessionId = req.getHeader(SESSION_ID_KEY).trim()
 
     if (!sessionId.startsWith(SESSION_ID_PREFIX)) {

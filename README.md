@@ -80,6 +80,12 @@ server.handleRpc(async ({ method, params }) => {
   return myService[method](...params)
 })
 
+// validate session before accepting an events connection
+server.handleEventsConnect(async (req, res) => {
+  const token = req.getHeader('authorization')
+  if (!isValid(token)) throw new Error('unauthorized')
+})
+
 // push to all subscribers whenever something happens
 server.notifyEvent('price-update', { symbol: 'BTC', price: 70000 })
 ```
@@ -157,6 +163,9 @@ const router = new Router()
 const rpc = new RpcServer(router)
 rpc.handle(handler)
 const events = new EventsServer(router)
+events.handleEventsConnect(async (req, res) => {
+  if (!isValid(req.getHeader('authorization'))) throw new Error('unauthorized')
+})
 ```
 
 ---

@@ -1,6 +1,6 @@
 import { HttpHandler, Router, ServerReq, ServerRes } from './router'
 import { RpcHandler, RpcServer } from './rpc'
-import { EventsServer } from './events'
+import { EventsConnectHandler, EventsServer } from './events'
 
 export { ServerReq, ServerRes, HttpHandler, Router }
 
@@ -17,6 +17,10 @@ export class Server implements HttpHandler {
 
   handleRpc(handler: RpcHandler) {
     this.rpcServer.handle(handler)
+  }
+
+  handleEventsConnect(handler: EventsConnectHandler) {
+    this.eventsServer.handleEventsConnect(handler)
   }
 
   notifyEvent(eventName: string, data: any) {
