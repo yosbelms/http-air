@@ -22,6 +22,7 @@ export class EventsClient {
   private response!: Response
   private abortController!: AbortController
   private status = Status.Disconnected
+  private connectionGen = 0
   private listenersMap = new Map<string, ((...args: any[]) => any)[]>()
   private subscribedSet = new Set<string>()
   private subscribeBatch: Batch<string>
@@ -73,13 +74,18 @@ export class EventsClient {
   private async connect() {
     if (this.status !== Status.Disconnected) return
     this.status = Status.Connecting
-    return pRetry(() => this.performConnect(), {
+    const gen = ++this.connectionGen
+    return pRetry(() => this.performConnect(gen), {
       retries: connectRetries,
-      onFailedAttempt: () => { this.status = Status.Disconnected },
+      onFailedAttempt: () => {
+        if (this.connectionGen !== gen) throw new AbortError(new Error('cancelled'))
+        this.status = Status.Disconnected
+      },
     })
   }
 
-  private async performConnect() {
+  private async performConnect(gen: number) {
+    if (this.connectionGen !== gen) return
     if (this.status === Status.Connected) return
 
     const [pResponse, abortController] = this.fetcher({ action: 'events-connect' })
@@ -151,6 +157,7 @@ export class EventsClient {
   }
 
   disconnect() {
+    this.connectionGen++
     this.status = Status.Disconnected
     this.abortController?.abort()
     this.listenersMap.forEach((_, name) => this.unsubscribeBatch.add(name))
